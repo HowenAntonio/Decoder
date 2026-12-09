@@ -55,7 +55,8 @@
     return encDataUri ? `data:${encFile.type || sniffType(encBytes)};base64,${encWrap ? '\n' : ''}${b}` : b;
   });
   const PREVIEW = 20000;
-  const encPreview = $derived(encResult.length > PREVIEW ? encResult.slice(0, PREVIEW) + `\n… (${(encResult.length - PREVIEW).toLocaleString()} karakter lagi, gunakan Copy/Download)` : encResult);
+  const encTruncated = $derived(encResult.length > PREVIEW);
+  const encPreview = $derived(encTruncated ? encResult.slice(0, PREVIEW) + `\n… (${(encResult.length - PREVIEW).toLocaleString()} karakter lagi, gunakan Copy/Download)` : encResult);
 
   function downloadBlob(data, name, type) {
     const url = URL.createObjectURL(new Blob([data], { type }));
@@ -126,7 +127,8 @@
       <label><input type="checkbox" bind:checked={encUrlSafe} /> URL-safe</label>
       <label><input type="checkbox" bind:checked={encWrap} /> Pecah per 76 karakter</label>
     </div>
-    <textarea readonly value={encPreview} spellcheck="false"></textarea>
+    <textarea readonly disabled={encTruncated} value={encPreview} spellcheck="false"></textarea>
+    {#if encTruncated}<p class="muted">Data terlalu panjang untuk ditampilkan penuh, ini hanya pratinjau. Gunakan tombol Copy atau Download di bawah.</p>{/if}
     <div class="bar">
       <button onclick={() => copy('e', encResult)}>{copied === 'e' ? 'Tersalin ✓' : 'Copy'}</button>
       <button onclick={() => downloadBlob(encResult, encFile.name + '.b64.txt', 'text/plain')}>Download .txt</button>
