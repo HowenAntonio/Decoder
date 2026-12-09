@@ -39,7 +39,7 @@
   let encUrlSafe = $state(false);
   let encDrag = $state(false);
   let encBusy = $state(false);
-  let encBytes = null;
+  let encBytes = $state.raw(null);
 
   async function loadFile(file) {
     if (!file) return;
